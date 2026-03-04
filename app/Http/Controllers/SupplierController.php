@@ -33,6 +33,11 @@ class SupplierController extends Controller
 
     public function store(Request $request)
     {
+        // Normalize supplier_code: strip whitespace and force uppercase
+        $request->merge([
+            'supplier_code' => strtoupper(trim($request->input('supplier_code', ''))),
+        ]);
+
         $validated = $request->validate([
             'supplier_code' => ['required', 'string', 'max:255', 'unique:suppliers,supplier_code'],
             'supplier_name' => ['required', 'string', 'max:255'],

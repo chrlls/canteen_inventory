@@ -104,35 +104,24 @@
 {{-- ===== MAIN ===== --}}
 <main class="page-main">
 
-    @if(session('success'))
-        <div class="alert alert-success" role="alert">
-            <svg class="alert-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="alert alert-error" role="alert">
-            <svg class="alert-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-            </svg>
-            <div class="alert-body">
-                @foreach ($errors->all() as $error)
-                    <p>{{ $error }}</p>
-                @endforeach
-            </div>
-        </div>
-    @endif
+    {{-- Flash data for toast system --}}
+    <script>
+        window.__flash = {
+            success: @json(session('success')),
+            errors: @json($errors->all())
+        };
+    </script>
 
     @yield('content')
 </main>
 
 {{-- ===== FOOTER ===== --}}
 <footer class="app-footer">
-    Canteen Inventory &mdash; Built with Laravel &amp; Tailwind CSS
+    &copy; {{ date('Y') }} Canteen Inventory &mdash; Built with Laravel
 </footer>
+
+{{-- ===== TOAST CONTAINER ===== --}}
+<div class="toast-container" id="toast-container" role="region" aria-live="polite" aria-label="Notifications"></div>
 
 {{-- ===== THEME TOGGLE SCRIPT ===== --}}
 <script>
@@ -153,6 +142,245 @@
             } catch (e) {}
         });
     })();
+</script>
+
+{{-- ===== TOAST SCRIPT ===== --}}
+<script>
+(function () {
+    var DURATION = 4500; // ms before auto-dismiss
+
+    var successIconSVG = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+    var errorIconSVG   = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>';
+    var closeIconSVG   = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+
+    function showToast(message, type) {
+        var container = document.getElementById('toast-container');
+        if (!container) return;
+
+        var toast = document.createElement('div');
+        toast.className = 'toast toast-' + type;
+        toast.setAttribute('role', 'alert');
+
+        /* Icon */
+        var icon = document.createElement('div');
+        icon.className = 'toast-icon';
+        icon.innerHTML = type === 'success' ? successIconSVG : errorIconSVG;
+
+        /* Body */
+        var body = document.createElement('div');
+        body.className = 'toast-body';
+        body.textContent = message;
+
+        /* Close button */
+        var close = document.createElement('button');
+        close.className = 'toast-close';
+        close.setAttribute('aria-label', 'Dismiss');
+        close.innerHTML = closeIconSVG;
+        close.addEventListener('click', function () { dismiss(toast); });
+
+        /* Progress bar */
+        var progress = document.createElement('div');
+        progress.className = 'toast-progress';
+        progress.style.animationDuration = DURATION + 'ms';
+
+        toast.appendChild(icon);
+        toast.appendChild(body);
+        toast.appendChild(close);
+        toast.appendChild(progress);
+        container.appendChild(toast);
+
+        /* Auto-dismiss */
+        var timer = setTimeout(function () { dismiss(toast); }, DURATION);
+
+        /* Pause progress on hover */
+        toast.addEventListener('mouseenter', function () {
+            clearTimeout(timer);
+            progress.style.animationPlayState = 'paused';
+        });
+        toast.addEventListener('mouseleave', function () {
+            var remaining = parseFloat(getComputedStyle(progress).width) /
+                            parseFloat(getComputedStyle(toast).width) * DURATION;
+            progress.style.animationPlayState = 'running';
+            timer = setTimeout(function () { dismiss(toast); }, remaining);
+        });
+    }
+
+    function dismiss(toast) {
+        toast.classList.add('toast-leaving');
+        toast.addEventListener('animationend', function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, { once: true });
+    }
+
+    /* Fire toasts from Laravel flash data */
+    document.addEventListener('DOMContentLoaded', function () {
+        var flash = window.__flash || {};
+        if (flash.success) {
+            showToast(flash.success, 'success');
+        }
+        if (flash.errors && flash.errors.length) {
+            flash.errors.forEach(function (msg) {
+                showToast(msg, 'error');
+            });
+        }
+    });
+
+    /* Expose globally so Blade views can trigger toasts too */
+    window.showToast = showToast;
+})();
+</script>
+
+{{-- ===== CUSTOM SELECT SCRIPT ===== --}}
+<script>
+(function () {
+    function buildArrowSVG() {
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'cs-arrow');
+        svg.setAttribute('viewBox', '0 0 20 20');
+        svg.setAttribute('fill', 'none');
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        path.setAttribute('stroke-width', '1.5');
+        path.setAttribute('d', 'M6 8l4 4 4-4');
+        svg.appendChild(path);
+        return svg;
+    }
+
+    function initSelect(select) {
+        if (select.dataset.csEnhanced) return;
+        select.dataset.csEnhanced = '1';
+        select.style.display = 'none';
+
+        /* --- wrap --- */
+        var wrap = document.createElement('div');
+        wrap.className = 'cs-wrap';
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+
+        /* --- trigger --- */
+        var trigger = document.createElement('div');
+        trigger.className = 'cs-trigger';
+        trigger.setAttribute('tabindex', '0');
+        trigger.setAttribute('role', 'combobox');
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+
+        var label = document.createElement('span');
+        label.className = 'cs-trigger-text';
+        trigger.appendChild(label);
+        trigger.appendChild(buildArrowSVG());
+        wrap.insertBefore(trigger, select);
+
+        /* --- dropdown --- */
+        var dropdown = document.createElement('div');
+        dropdown.className = 'cs-dropdown';
+        dropdown.setAttribute('role', 'listbox');
+        wrap.appendChild(dropdown);
+
+        /* build / rebuild options list */
+        function renderOptions() {
+            dropdown.innerHTML = '';
+            Array.from(select.options).forEach(function (opt, i) {
+                var item = document.createElement('div');
+                item.className = 'cs-option' +
+                    (opt.value === '' ? ' cs-placeholder-opt' : '') +
+                    (select.selectedIndex === i ? ' cs-selected' : '');
+                item.setAttribute('role', 'option');
+                item.textContent = opt.text;
+                item.dataset.index = i;
+                item.addEventListener('mousedown', function (e) {
+                    e.preventDefault(); // prevent blur before click registers
+                    select.selectedIndex = i;
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                    syncLabel();
+                    close();
+                });
+                dropdown.appendChild(item);
+            });
+        }
+
+        function syncLabel() {
+            var cur = select.options[select.selectedIndex];
+            var isPlaceholder = !cur || cur.value === '';
+            label.textContent = cur ? cur.text : '';
+            label.className = 'cs-trigger-text' + (isPlaceholder ? ' cs-placeholder' : '');
+            /* highlight selected row */
+            dropdown.querySelectorAll('.cs-option').forEach(function (el, i) {
+                el.classList.toggle('cs-selected', i === select.selectedIndex);
+            });
+        }
+
+        function open() {
+            /* close any other open dropdowns first */
+            document.querySelectorAll('.cs-trigger.open').forEach(function (t) {
+                if (t !== trigger) {
+                    t.classList.remove('open');
+                    t.nextElementSibling && t.nextElementSibling.classList.remove('open');
+                    t.setAttribute('aria-expanded', 'false');
+                }
+            });
+            trigger.classList.add('open');
+            dropdown.classList.add('open');
+            trigger.setAttribute('aria-expanded', 'true');
+            /* scroll selected into view */
+            var sel = dropdown.querySelector('.cs-selected');
+            if (sel) sel.scrollIntoView({ block: 'nearest' });
+        }
+
+        function close() {
+            trigger.classList.remove('open');
+            dropdown.classList.remove('open');
+            trigger.setAttribute('aria-expanded', 'false');
+        }
+
+        /* click trigger */
+        trigger.addEventListener('click', function () {
+            dropdown.classList.contains('open') ? close() : open();
+        });
+
+        /* keyboard */
+        trigger.addEventListener('keydown', function (e) {
+            var idx = select.selectedIndex;
+            var total = select.options.length;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                dropdown.classList.contains('open') ? close() : open();
+            } else if (e.key === 'Escape') {
+                close();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (idx < total - 1) { select.selectedIndex = idx + 1; syncLabel(); }
+                if (!dropdown.classList.contains('open')) open();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (idx > 0) { select.selectedIndex = idx - 1; syncLabel(); }
+            }
+        });
+
+        /* close on outside click */
+        document.addEventListener('click', function (e) {
+            if (!wrap.contains(e.target)) close();
+        });
+
+        renderOptions();
+        syncLabel();
+
+        /* keep in sync if native select changes elsewhere */
+        select.addEventListener('change', syncLabel);
+    }
+
+    function initAll() {
+        document.querySelectorAll('.form-select').forEach(initSelect);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAll);
+    } else {
+        initAll();
+    }
+})();
 </script>
 
 </body>

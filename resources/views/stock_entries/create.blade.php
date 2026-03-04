@@ -4,15 +4,17 @@
 @section('content')
 
 {{-- Page Header --}}
-<div style="margin-bottom:1.5rem;">
-    <a href="{{ route('products.index') }}" class="back-link">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-        </svg>
-        Back to Products
-    </a>
-    <h1 class="page-title">New Stock Entry</h1>
-    <p class="page-subtitle">Record a supplier delivery — product stock will update automatically.</p>
+<div class="page-header">
+    <div>
+        <a href="{{ route('products.index') }}" class="back-link">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Back to Products
+        </a>
+        <h1 class="page-title">New Stock Entry</h1>
+        <p class="page-subtitle">Record a supplier delivery — product stock will update automatically.</p>
+    </div>
 </div>
 
 {{-- Form centered --}}
@@ -21,31 +23,46 @@
         <form method="POST" action="{{ route('stock_entries.store') }}">
             @csrf
 
+            {{-- Product --}}
             <div class="form-group">
                 <label class="form-label" for="product_id">Product</label>
                 <select id="product_id" name="product_id" class="form-select" required>
                     <option value="">Select a product…</option>
                     @foreach($products as $product)
-                        <option value="{{ $product->id }}" @selected(old('product_id') == $product->id)>
+                        <option
+                            value="{{ $product->id }}"
+                            @selected(old('product_id', $preProductId) == $product->id)
+                        >
                             {{ $product->product_name }} ({{ $product->product_code }})
                         </option>
                     @endforeach
                 </select>
+                @if($preProductId)
+                    <p class="form-hint">Product pre-selected from your navigation.</p>
+                @endif
             </div>
 
+            {{-- Supplier --}}
             <div class="form-group">
                 <label class="form-label" for="supplier_id">Supplier</label>
                 <select id="supplier_id" name="supplier_id" class="form-select" required>
                     <option value="">Select a supplier…</option>
                     @foreach($suppliers as $supplier)
-                        <option value="{{ $supplier->id }}" @selected(old('supplier_id') == $supplier->id)>
+                        <option
+                            value="{{ $supplier->id }}"
+                            @selected(old('supplier_id', $preSupplierId) == $supplier->id)
+                        >
                             {{ $supplier->supplier_name }} ({{ $supplier->supplier_code }})
                         </option>
                     @endforeach
                 </select>
+                @if($preSupplierId)
+                    <p class="form-hint">Supplier pre-selected from your navigation.</p>
+                @endif
             </div>
 
             <div class="form-grid-2">
+                {{-- Quantity --}}
                 <div class="form-group">
                     <label class="form-label" for="quantity">Quantity</label>
                     <input
@@ -60,6 +77,7 @@
                     >
                 </div>
 
+                {{-- Delivery Reference --}}
                 <div class="form-group">
                     <label class="form-label" for="delivery_reference">Delivery Reference</label>
                     <input
@@ -68,7 +86,9 @@
                         name="delivery_reference"
                         value="{{ old('delivery_reference') }}"
                         class="form-input"
-                        placeholder="e.g., DR-2025-001"
+                        placeholder="e.g., DR-2026-001"
+                        style="text-transform:uppercase;"
+                        oninput="this.value=this.value.toUpperCase().trim()"
                         required
                         autocomplete="off"
                     >

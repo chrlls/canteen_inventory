@@ -15,7 +15,7 @@
         <h1 class="page-title">{{ $product->product_name }}</h1>
         <p class="page-subtitle"><span class="cell-code">{{ $product->product_code }}</span></p>
     </div>
-    <a href="{{ route('stock_entries.create') }}" class="btn btn-primary">
+    <a href="{{ route('stock_entries.create', ['product_id' => $product->id]) }}" class="btn btn-primary">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
         </svg>
@@ -24,7 +24,7 @@
 </div>
 
 {{-- Detail Cards --}}
-<div class="detail-grid" style="margin-bottom:1.5rem;">
+<div class="detail-grid">
     <div class="detail-card">
         <div class="detail-label">Price</div>
         <div class="detail-value">₱{{ number_format($product->price, 2) }}</div>
@@ -80,7 +80,7 @@
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25" />
                             </svg>
-                            No stock entries yet. <a href="{{ route('stock_entries.create') }}" class="table-link">Add one now →</a>
+                            No stock entries yet. <a href="{{ route('stock_entries.create', ['product_id' => $product->id]) }}" class="table-link">Add one now →</a>
                         </div>
                     </td>
                 </tr>

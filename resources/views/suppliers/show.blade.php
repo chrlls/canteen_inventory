@@ -15,7 +15,7 @@
         <h1 class="page-title">{{ $supplier->supplier_name }}</h1>
         <p class="page-subtitle"><span class="cell-code">{{ $supplier->supplier_code }}</span></p>
     </div>
-    <a href="{{ route('stock_entries.create') }}" class="btn btn-primary">
+    <a href="{{ route('stock_entries.create', ['supplier_id' => $supplier->id]) }}" class="btn btn-primary">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
         </svg>
@@ -24,7 +24,7 @@
 </div>
 
 {{-- Detail Cards --}}
-<div class="detail-grid" style="margin-bottom:1.5rem;">
+<div class="detail-grid">
     <div class="detail-card">
         <div class="detail-label">Contact Email</div>
         <div class="detail-value normal">{{ $supplier->contact_email }}</div>
@@ -53,7 +53,7 @@
             <tr>
                 <th>Product</th>
                 <th>Code</th>
-                <th>Quantity</th>
+                <th class="text-right">Quantity</th>
                 <th>Delivery Reference</th>
                 <th>Date</th>
             </tr>
@@ -67,7 +67,7 @@
                         </a>
                     </td>
                     <td><span class="cell-code">{{ $product->product_code }}</span></td>
-                    <td class="cell-number">{{ $product->pivot->quantity }}</td>
+                    <td class="text-right cell-number">{{ $product->pivot->quantity }}</td>
                     <td class="cell-mono">{{ $product->pivot->delivery_reference }}</td>
                     <td class="cell-date">{{ optional($product->pivot->created_at)->format('M d, Y') }}</td>
                 </tr>
@@ -78,7 +78,7 @@
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25" />
                             </svg>
-                            No deliveries recorded. <a href="{{ route('stock_entries.create') }}" class="table-link">Add a stock entry →</a>
+                            No deliveries recorded. <a href="{{ route('stock_entries.create', ['supplier_id' => $supplier->id]) }}" class="table-link">Add a stock entry →</a>
                         </div>
                     </td>
                 </tr>

@@ -4,15 +4,17 @@
 @section('content')
 
 {{-- Page Header --}}
-<div style="margin-bottom:1.5rem;">
-    <a href="{{ route('suppliers.index') }}" class="back-link">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-        </svg>
-        Back to Suppliers
-    </a>
-    <h1 class="page-title">Add Supplier</h1>
-    <p class="page-subtitle">Register a new supplier profile for delivery tracking.</p>
+<div class="page-header">
+    <div>
+        <a href="{{ route('suppliers.index') }}" class="back-link">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Back to Suppliers
+        </a>
+        <h1 class="page-title">Add Supplier</h1>
+        <p class="page-subtitle">Register a new supplier profile for delivery tracking.</p>
+    </div>
 </div>
 
 {{-- Form centered --}}
@@ -30,6 +32,8 @@
                     value="{{ old('supplier_code') }}"
                     class="form-input"
                     placeholder="e.g., S-001"
+                    style="text-transform:uppercase;"
+                    oninput="this.value=this.value.toUpperCase().trim()"
                     required
                     autocomplete="off"
                 >

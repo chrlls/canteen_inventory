@@ -36,6 +36,11 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
+        // Normalize product_code: strip whitespace and force uppercase
+        $request->merge([
+            'product_code' => strtoupper(trim($request->input('product_code', ''))),
+        ]);
+
         $validated = $request->validate([
             'product_code' => ['required', 'string', 'max:255', 'unique:products,product_code'],
             'product_name' => ['required', 'string', 'max:255'],

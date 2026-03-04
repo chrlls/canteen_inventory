@@ -19,8 +19,8 @@
 
 {{-- Stats --}}
 <div class="stats-grid">
-    <div class="stat-card">
-        <div class="stat-icon">
+    <div class="stat-card card-sky">
+        <div class="stat-icon sky">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
             </svg>
@@ -65,7 +65,7 @@
                 <th>Code</th>
                 <th>Name</th>
                 <th class="text-right">Price</th>
-                <th class="text-right">Stock</th>
+                <th>Stock</th>
                 <th class="text-center">Status</th>
                 <th class="text-center">Action</th>
             </tr>
@@ -76,7 +76,7 @@
                 <td><span class="cell-code">{{ $product->product_code }}</span></td>
                 <td class="cell-name">{{ $product->product_name }}</td>
                 <td class="text-right cell-number">₱{{ number_format($product->price, 2) }}</td>
-                <td class="text-right cell-number">{{ $product->current_stock }}</td>
+                <td class="cell-number">{{ $product->current_stock }}</td>
                 <td class="text-center">
                     @if($product->current_stock <= 5)
                         <span class="badge badge-low">Low</span>
